@@ -21,3 +21,6 @@ new_sqlite_classes = ["WriteLock"]
 
 [observability]
 enabled = true
+
+# wrangler.toml
+name = 'pencatatansuhu'
