@@ -1,10 +1,10 @@
-name = "instalasi-gizi-rsms"
+
+name = "pencatatansuhu"
 main = "src/index.js"
-compatibility_date = "2026-12-17"
+compatibility_date = "2026-12-16"
 workers_dev = true
 preview_urls = false
 
-# Tidak memuat ID spreadsheet, akun, atau kredensial di repository.
 [vars]
 APP_TIMEZONE = "Asia/Makassar"
 TEMP_STORAGE_MODE = "PER_ROOM"
@@ -21,6 +21,3 @@ new_sqlite_classes = ["WriteLock"]
 
 [observability]
 enabled = true
-
-# wrangler.toml
-name = 'pencatatansuhu'
