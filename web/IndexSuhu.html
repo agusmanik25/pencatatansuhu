@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><!--INCLUDE:Theme--></head><body>
+<header class="appbar"><div class="bar-inner">
+  <a href="/?page=home" class="brand"><span class="brand-mark" aria-hidden="true">+</span><span>Instalasi Gizi RSMS<small>Sistem informasi pelayanan gizi</small></span></a>
+  <nav class="links" aria-label="Navigasi utama"><a href="/?page=home">Dashboard</a><!--ROLE:asuhan--><a href="/?page=asuhan">Asuhan Gizi</a><!--/ROLE--><!--ROLE:suhu--><a href="/?page=suhu_form">Pencatatan Suhu</a><a href="/?page=suhu_grafik">Grafik Suhu</a><!--/ROLE--><a href="/cdn-cgi/access/logout">Keluar</a></nav>
+</div></header>
+
+<main class="wrap"><div class="intro"><div class="eyebrow">Pemantauan lingkungan & peralatan</div><h1>Pencatatan suhu</h1><p>Masukkan hasil pengukuran sesuai ruangan atau peralatan yang dipantau.</p></div>
+<div class="layout">
+  <section class="panel"><h2>Form pencatatan</h2><div class="user">Akun: <!--USER_EMAIL--></div>
+    <form id="form"><div class="field"><label for="room">Ruangan / alat</label><select id="room" required><option value="">Memuat ruangan…</option></select></div>
+    <div class="fields"><div class="field"><label for="date">Tanggal</label><input id="date" type="date" required></div><div class="field"><label for="time">Jam</label><input id="time" type="time" required></div></div>
+    <div class="field"><label for="temp">Suhu (°C)</label><input id="temp" type="number" step="any" required placeholder="Contoh: 4,5"><span class="hint">Masukkan nilai aktual, termasuk suhu minus jika diperlukan.</span></div>
+    <div class="field"><label for="staff">Petugas pencatat</label><select id="staff" required><option value="">Memuat petugas…</option></select></div>
+    <div class="field"><label for="note">Keterangan (opsional)</label><textarea id="note" rows="3" maxlength="1000" placeholder="Kondisi atau tindak lanjut"></textarea><span class="hint">Isi hanya bila spreadsheet memiliki kolom Keterangan.</span></div>
+    <div class="actions"><button type="submit" class="btn" id="save" disabled>Simpan pengukuran</button><button type="button" class="btn secondary" id="reset">Bersihkan</button></div><div class="notice" id="status" role="status">Memuat data referensi…</div>
+    </form></section>
+  <section><div class="panel"><div class="topline"><h2 style="margin:0">15 pengukuran terakhir</h2><a href="/?page=suhu_grafik">Grafik lengkap ›</a></div>
+  <p id="roomlabel">Pilih ruangan untuk melihat riwayat.</p><div class="tablewrap"><table><thead><tr><th>Waktu</th><th>Suhu</th><th>Petugas</th></tr></thead><tbody id="recent"><tr><td colspan="3">Pilih ruangan.</td></tr></tbody></table></div>
+  <button type="button" class="btn secondary section-space" id="refresh">Muat ulang data</button></div>
+  <div id="warning" class="notice warn" role="status"></div></section>
+</div></main>
+<!--INCLUDE:Client-->
+<script>
+let dash=Object.create(null),ready=false,busy=false,session=null;
+function dates(){if(session){$('date').value=session.today;$('time').value=session.now;}}
+function render(){const room=$('room').value;$('roomlabel').textContent=room||'Pilih ruangan untuk melihat riwayat.';fillTable($('recent'),room&&Object.hasOwn(dash,room)?[...dash[room]].reverse():[],['timestamp',r=>formatTemp(r.suhu),'petugas'],room?'Belum ada pengukuran.':'Pilih ruangan.');}
+function controls(){ $('save').disabled=!ready||busy;$('reset').disabled=busy;$('refresh').disabled=busy; }
+async function load(preserve=false){ready=false;controls();try{const r=must(await run('getAppData'));dash=r.dashboard||{};options($('room'),r.ruangan,'Pilih ruangan');options($('staff'),r.petugas,'Pilih petugas');if(!preserve){session=await run('getSessionInfo');dates();}ready=r.ruangan.length>0&&r.petugas.length>0;status($('warning'),warnText(r),'warn');if(!preserve)status($('status'),ready?'':'Daftar ruangan/petugas kosong.','warn');render();}catch(e){status($('status'),e.message,'error');}finally{controls();}}
+$('room').addEventListener('change',render);$('refresh').addEventListener('click',()=>load(true));
+$('reset').addEventListener('click',async()=>{$('form').reset();try{session=await run('getSessionInfo');dates();}catch(e){status($('status'),e.message,'error');}render();});
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(busy||!ready)return;busy=true;controls();status($('status'),'Menyimpan pengukuran…');try{const r=must(await run('saveTemperatureRecord',{ruangan:$('room').value,petugas:$('staff').value,tanggal:$('date').value,jam:$('time').value,suhu:$('temp').value,keterangan:$('note').value}));status($('status'),r.message);$('temp').value='';$('note').value='';await load(true);}catch(e){status($('status'),e.message,'error');}finally{busy=false;controls();}});load();
+</script></body></html>

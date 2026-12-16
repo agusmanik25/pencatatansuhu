@@ -1,0 +1,19 @@
+<script>
+// Same-origin AJAX, with no browser-side credentials or spreadsheet ID.
+async function apiCall(name,args) {
+  try {
+    const res=await fetch('/api/rpc/'+encodeURIComponent(name),{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({args})});
+    if(!res.headers.get('content-type')?.includes('application/json'))throw new Error('Sesi mungkin berakhir. Muat ulang halaman dan masuk kembali.');
+    const payload=await res.json();
+    if(!res.ok)throw new Error(payload.error||'Operasi gagal.');
+    return payload.result;
+  }catch(e){throw new Error(e instanceof Error?e.message:'Gagal menghubungi server.');}
+}
+function rpcChain(ok,fail){return new Proxy(Object.create(null),{get(_target,key){
+  if(key==='withSuccessHandler')return cb=>rpcChain(cb,fail);
+  if(key==='withFailureHandler')return cb=>rpcChain(ok,cb);
+  if(typeof key!=='string')return undefined;
+  return (...args)=>{apiCall(key,args).then(result=>ok?.(result),error=>fail?.(error));};
+}});}
+const api={run:rpcChain()};
+</script>

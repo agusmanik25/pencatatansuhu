@@ -1,0 +1,23 @@
+name = "instalasi-gizi-rsms"
+main = "src/index.js"
+compatibility_date = "2026-12-17"
+workers_dev = true
+preview_urls = false
+
+# Tidak memuat ID spreadsheet, akun, atau kredensial di repository.
+[vars]
+APP_TIMEZONE = "Asia/Makassar"
+TEMP_STORAGE_MODE = "PER_ROOM"
+TEMP_MASTER_HAS_HEADER = "false"
+PES_FROM_HISTORY = "false"
+
+[[durable_objects.bindings]]
+name = "WRITE_LOCK"
+class_name = "WriteLock"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WriteLock"]
+
+[observability]
+enabled = true

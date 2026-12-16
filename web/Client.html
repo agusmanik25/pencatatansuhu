@@ -1,0 +1,11 @@
+<!--INCLUDE:Rpc-->
+<script>
+const $=id=>document.getElementById(id);
+function run(name,...args){return apiCall(name,args);}
+function must(res){if(!res||!res.success){throw new Error(res&& (res.message||res.error)||'Operasi gagal.');}return res;}
+function status(el,msg,type){el.textContent=msg||'';el.className='notice'+(type?' '+type:'');}
+function options(el,values,placeholder){const current=el.value;el.replaceChildren(new Option(placeholder||'Pilih',''));values.forEach(v=>el.append(new Option(v,v)));if(values.includes(current))el.value=current;}
+function fillTable(el,rows,cols,empty){el.replaceChildren();if(!rows.length){const tr=el.insertRow(),td=tr.insertCell();td.colSpan=cols.length;td.textContent=empty||'Belum ada data.';return;}rows.forEach(r=>{const tr=el.insertRow();cols.forEach(c=>{const td=tr.insertCell();const v=typeof c==='function'?c(r):r[c];td.textContent=v===undefined||v===null||v===''?'—':String(v);});});}
+function formatTemp(v){return v==null?'—':Number(v).toLocaleString('id-ID',{maximumFractionDigits:3})+' °C';}
+function warnText(res){return (res.warnings||[]).concat(res.invalid?[res.invalid+' baris dengan tanggal/ruangan tidak valid dilewati.']:[]).join('\n');}
+</script>
