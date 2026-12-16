@@ -1,0 +1,80 @@
+function doGet(e) {
+  var page = e && e.parameter && e.parameter.page ? e.parameter.page : 'home';
+  
+  if (page === 'home') {
+    return HtmlService.createHtmlOutputFromFile('Landing')
+        .setTitle('Sistem Informasi Instalasi Gizi RSMS')
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  } else if (page === 'Asuhan') {
+    return HtmlService.createHtmlOutputFromFile('IndexAsuhan')
+        .setTitle('Modul Asuhan Gizi - RSMS')
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  } else if (page === 'suhu_form') {
+    return HtmlService.createHtmlOutputFromFile('IndexSuhu')
+        .setTitle('Form Pencatatan Suhu - RSMS')
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  } else if (page === 'suhu_grafik') {
+    return HtmlService.createHtmlOutputFromFile('GrafikSuhu')
+        .setTitle('Grafik Pencatatan Suhu - RSMS')
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  } else {
+    return HtmlService.createHtmlOutput('<h3>Halaman tidak ditemukan</h3>');
+  }
+}
+
+// Fungsi untuk mengambil data infografis Dashboard (Asuhan Gizi & Suhu)
+function getDashboardData() {
+  try {
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    
+    // Hitung jumlah data Asuhan Gizi Anak & Dewasa
+    var totalAnak = 0;
+    var sheetBalita = ss.getSheetByName("Input_0_s_d_60_Bln");
+    if (sheetBalita && sheetBalita.getLastRow() > 1) {
+      totalAnak += (sheetBalita.getLastRow() - 1);
+    }
+    var sheetRemaja = ss.getSheetByName("Input_5_s_d_18_Thn");
+    if (sheetRemaja && sheetRemaja.getLastRow() > 1) {
+      totalAnak += (sheetRemaja.getLastRow() - 1);
+    }
+
+    var totalDewasa = 0;
+    var sheetDewasa = ss.getSheetByName("Input_Dewasa");
+    if (sheetDewasa && sheetDewasa.getLastRow() > 1) {
+      totalDewasa += (sheetDewasa.getLastRow() - 1);
+    }
+
+    // Hitung jumlah data Pencatatan Suhu
+    var totalSuhu = 0;
+    var sheetSuhu = ss.getSheetByName("Pencatatan_Suhu");
+    var suhuRecords = [];
+    if (sheetSuhu && sheetSuhu.getLastRow() > 1) {
+      var dataSuhu = sheetSuhu.getRange(2, 1, sheetSuhu.getLastRow() - 1, sheetSuhu.getLastColumn()).getValues();
+      totalSuhu = dataSuhu.length;
+      // Ambil 10 data terakhir untuk ringkasan di dashboard
+      for (var i = Math.max(0, dataSuhu.length - 10); i < dataSuhu.length; i++) {
+        suhuRecords.push({
+          tanggal: dataSuhu[i][0] ? Utilities.formatDate(new Date(dataSuhu[i][0]), "Asia/Jakarta", "yyyy-MM-dd HH:mm") : "-",
+          ruangan: dataSuhu[i][1] || "-",
+          suhu: dataSuhu[i][2] || "-",
+          keterangan: dataSuhu[i][3] || "-"
+        });
+      }
+    }
+
+    return {
+      success: true,
+      totalAsuhanGizi: totalAnak + totalDewasa,
+      totalAnak: totalAnak,
+      totalDewasa: totalDewasa,
+      totalSuhu: totalSuhu,
+      suhuRecords: suhuRecords.reverse()
+    };
+  } catch (e) {
+    return { success: false, error: e.toString() };
+  }
+}
